@@ -5,29 +5,36 @@ import type { Metadata } from "next";
 import { getSession } from "@/lib/auth";
 import Navbar from "@/components/ui/Navbar";
 import Footer from "@/components/home/Footer";
-import { CATALOG, CATEGORIES } from "@/data/products";
+import { CATEGORIES } from "@/data/products";
+import { getPublicProducts } from "@/lib/catalog";
 
 type Ctx = { params: Promise<{ id: string }> };
 
-export function generateStaticParams() {
-  return CATALOG.map((p) => ({ id: p.id }));
-}
+// Rendered on demand so admin uploads get detail pages without a rebuild.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: Ctx): Promise<Metadata> {
   const { id } = await params;
-  const product = CATALOG.find((p) => p.id === id);
+  const product = (await getPublicProducts()).find((p) => p.id === id);
   if (!product) return { title: "Product not found" };
   return { title: product.name, description: product.blurb };
 }
 
 export default async function ProductDetail({ params }: Ctx) {
-  const [{ id }, session] = await Promise.all([params, getSession()]);
-  const product = CATALOG.find((p) => p.id === id);
+  const [{ id }, session, all] = await Promise.all([
+    params,
+    getSession(),
+    getPublicProducts(),
+  ]);
+
+  const product = all.find((p) => p.id === id);
   if (!product) notFound();
 
-  const related = CATALOG.filter(
-    (p) => p.id !== product.id && p.categories.some((c) => product.categories.includes(c))
-  ).slice(0, 4);
+  const related = all
+    .filter(
+      (p) => p.id !== product.id && p.categories.some((c) => product.categories.includes(c))
+    )
+    .slice(0, 4);
 
   return (
     <>

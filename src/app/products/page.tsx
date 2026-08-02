@@ -6,6 +6,10 @@ import Navbar from "@/components/ui/Navbar";
 import Footer from "@/components/home/Footer";
 import ProductGrid from "@/components/products/ProductGrid";
 import { categoryLabel } from "@/data/products";
+import { getPublicProducts, filterPublic } from "@/lib/catalog";
+
+// Admin uploads must appear without a rebuild.
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Products",
@@ -13,14 +17,21 @@ export const metadata: Metadata = {
     "LPG vaporizers, first and second stage regulators, gas detection units and complete industrial, auto gas and household LPG solutions from Gas Buddy BD.",
 };
 
+// Always fresh so a product uploaded in the admin appears immediately.
+
 // Browsing is public — no session required. Login only gates ordering.
 export default async function ProductsPage({
   searchParams,
 }: {
   searchParams: Promise<{ category?: string }>;
 }) {
-  const [{ category }, session] = await Promise.all([searchParams, getSession()]);
+  const [{ category }, session, all] = await Promise.all([
+    searchParams,
+    getSession(),
+    getPublicProducts(),
+  ]);
   const active = category ?? "all";
+  const products = filterPublic(all, active);
 
   return (
     <>
@@ -75,7 +86,7 @@ export default async function ProductsPage({
               </div>
             }
           >
-            <ProductGrid category={active} />
+            <ProductGrid category={active} products={products} />
           </Suspense>
         </section>
 

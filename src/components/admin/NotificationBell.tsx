@@ -48,7 +48,6 @@ export default function NotificationBell() {
 
       // A new knock arrived since the last poll — surface it.
       if (data.unseen > prevUnseen.current && prevUnseen.current !== 0) {
-        ping();
         if (typeof Notification !== "undefined" && Notification.permission === "granted") {
           new Notification("New knock on Gas Buddy BD", {
             body: `${data.unseen} inquiry${data.unseen === 1 ? "" : "ies"} waiting`,

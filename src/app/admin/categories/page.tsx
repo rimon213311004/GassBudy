@@ -23,6 +23,7 @@ export default async function CategoriesPage() {
     description?: string;
     order: number;
     isActive: boolean;
+    image?: { url?: string; publicId?: string } | null;
   }[]).map((c) => ({ ...c, productCount: countMap.get(c._id) ?? 0 }));
 
   return (

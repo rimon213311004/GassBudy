@@ -9,9 +9,9 @@ import { PROJECTS, projectTypeLabel } from "@/data/projects";
 
 type Ctx = { params: Promise<{ id: string }> };
 
-export function generateStaticParams() {
-  return PROJECTS.map((p) => ({ id: p.id }));
-}
+// The page reads the session cookie for the navbar, so it cannot be
+// statically generated — cookies() is unavailable at build time.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: Ctx): Promise<Metadata> {
   const { id } = await params;

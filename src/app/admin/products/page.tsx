@@ -4,6 +4,7 @@ import connectDB from "@/lib/db";
 import Product from "@/models/Product";
 import Category from "@/models/Category";
 import { formatDate } from "@/lib/format";
+import DeleteProductButton from "@/components/admin/DeleteProductButton";
 
 export const dynamic = "force-dynamic";
 
@@ -97,12 +98,13 @@ export default async function ProductsPage({
               <th className="px-5 py-3 font-semibold">Status</th>
               <th className="px-5 py-3 font-semibold">Views</th>
               <th className="px-5 py-3 font-semibold">Added</th>
+              <th className="px-5 py-3 text-right font-semibold">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-steel-200">
             {products.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-5 py-16 text-center text-steel-500">
+                <td colSpan={7} className="px-5 py-16 text-center text-steel-500">
                   No products yet. Click <strong>Add product</strong> to upload your first one.
                 </td>
               </tr>
@@ -169,6 +171,17 @@ export default async function ProductsPage({
                     <td className="px-5 py-3 text-steel-500">{p.viewCount ?? 0}</td>
                     <td className="px-5 py-3 text-xs text-steel-500">
                       {formatDate(p.createdAt)}
+                    </td>
+                    <td className="px-5 py-3">
+                      <div className="flex justify-end gap-2">
+                        <Link
+                          href={`/admin/products/${p._id}`}
+                          className="rounded-lg border border-steel-200 px-3 py-1.5 text-xs font-semibold text-navy-800 transition hover:bg-steel-100"
+                        >
+                          Edit
+                        </Link>
+                        <DeleteProductButton id={String(p._id)} name={p.name} />
+                      </div>
                     </td>
                   </tr>
                 );

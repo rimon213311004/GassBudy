@@ -4,17 +4,26 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { CATEGORIES, filterCatalog } from "@/data/products";
+import { CATEGORIES } from "@/data/products";
+import type { PublicProduct } from "@/lib/catalog";
 
 /**
  * Grid with the reference hover treatment: the card image dims under a warm
  * brand gradient, two square action buttons slide in, and the product name
  * fades up underneath.
+ *
+ * `products` is already filtered server-side and includes admin uploads.
  */
-export default function ProductGrid({ category }: { category: string }) {
+export default function ProductGrid({
+  category,
+  products,
+}: {
+  category: string;
+  products: PublicProduct[];
+}) {
   const router = useRouter();
   const params = useSearchParams();
-  const shown = filterCatalog(category);
+  const shown = products;
 
   function setCategory(slug: string) {
     const next = new URLSearchParams(params.toString());
