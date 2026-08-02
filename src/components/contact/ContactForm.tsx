@@ -51,9 +51,10 @@ export default function ContactForm() {
   return (
     <motion.form
       onSubmit={onSubmit}
+      // Mount animation, not whileInView — the panel is taller than the
+      // viewport, so an intersection trigger can leave it stuck at opacity 0.
       initial={{ opacity: 0, y: 26 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
+      animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6 }}
       className="relative overflow-hidden rounded-2xl border border-white/10 bg-navy-900 p-7 sm:p-10"
     >

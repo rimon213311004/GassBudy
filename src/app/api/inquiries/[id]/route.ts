@@ -43,6 +43,15 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
     if (body.priority) update.priority = body.priority;
     if (body.assignedTo !== undefined) update.assignedTo = body.assignedTo;
 
+    // Approving/rejecting a quote stamps who decided and when.
+    if (body.status === "approved" || body.status === "rejected") {
+      update.decidedAt = new Date();
+      update.decidedBy = session.sub;
+    }
+
+    // Any admin action counts as having seen the knock.
+    update.notified = true;
+
     const ops: Record<string, unknown> = { $set: update };
 
     if (body.reply?.trim()) {

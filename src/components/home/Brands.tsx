@@ -64,10 +64,11 @@ export default function Brands() {
               </p>
             </div>
             <a
-              href="/contact"
+              href="/api/brochure"
+              download="Gas-Buddy-BD-Corporate-Brochure.pdf"
               className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-3 text-sm font-semibold text-navy-900 transition hover:bg-steel-100"
             >
-              Request Brochure
+              Download Brochure
               <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4">
                 <path d="M10 3v9m0 0 3.5-3.5M10 12 6.5 8.5M4 15h12" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
               </svg>

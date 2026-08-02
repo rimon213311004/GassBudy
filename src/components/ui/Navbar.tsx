@@ -23,7 +23,7 @@ const NAV: NavItem[] = [
       { label: "Message From CEO", href: "/#ceo" },
       { label: "Our Service", href: "/#services" },
       { label: "Our Presence", href: "/#presence" },
-      { label: "Contact Us", href: "/contact" },
+      { label: "Download Brochure", href: "/api/brochure" },
     ],
   },
   {
@@ -208,6 +208,22 @@ export default function Navbar({
               </Link>
             )}
 
+            {/* Admin entry point. Middleware guards /admin, so non-admins
+                landing here are sent to the login gate. */}
+            {session?.role !== "admin" && (
+              <Link
+                href="/login?next=/admin"
+                className="hidden items-center gap-1.5 rounded-full bg-navy-900 px-4 py-2 text-sm font-semibold whitespace-nowrap text-white transition hover:bg-navy-700 sm:inline-flex"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.9} className="h-4 w-4 text-flame-400">
+                  <path d="M12 3l7 3v6c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6z" strokeLinejoin="round" />
+                  <circle cx="12" cy="11" r="2.2" />
+                  <path d="M12 13.2V15" strokeLinecap="round" />
+                </svg>
+                Admin
+              </Link>
+            )}
+
             <button
               onClick={() => {
                 setMobileOpen((v) => !v);
@@ -297,6 +313,15 @@ export default function Navbar({
                   >
                     {session ? (session.role === "admin" ? "Dashboard" : "My Account") : "Sign in"}
                   </Link>
+                  {session?.role !== "admin" && (
+                    <Link
+                      href="/login?next=/admin"
+                      onClick={() => setMobileOpen(false)}
+                      className="rounded-full bg-white/10 px-4 py-2.5 text-center text-sm font-semibold text-white"
+                    >
+                      Admin
+                    </Link>
+                  )}
                 </div>
               </nav>
             </motion.div>

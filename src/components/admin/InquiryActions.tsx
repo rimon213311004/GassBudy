@@ -3,17 +3,20 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-const STATUSES = ["new", "read", "replied", "closed", "spam"];
+const STATUSES = ["new", "read", "replied", "approved", "rejected", "closed", "spam"];
 const PRIORITIES = ["low", "normal", "high"];
 
 export default function InquiryActions({
   id,
   status,
   priority,
+  isQuote = false,
 }: {
   id: string;
   status: string;
   priority: string;
+  /** Quote requests get the approve/reject decision buttons. */
+  isQuote?: boolean;
 }) {
   const router = useRouter();
   const [saving, setSaving] = useState(false);
@@ -45,6 +48,49 @@ export default function InquiryActions({
   return (
     <section className="card p-6">
       <h2 className="font-semibold text-navy-900">Manage</h2>
+
+      {isQuote && (
+        <div className="mt-4 rounded-lg bg-steel-100 p-4">
+          <p className="text-xs font-semibold tracking-wide text-steel-500 uppercase">
+            Quote decision
+          </p>
+          <p className="mt-1 text-sm text-navy-800">
+            Current:{" "}
+            <span
+              className={`font-bold ${
+                status === "approved"
+                  ? "text-emerald-600"
+                  : status === "rejected"
+                    ? "text-red-600"
+                    : "text-flame-600"
+              }`}
+            >
+              {status === "approved"
+                ? "Approved"
+                : status === "rejected"
+                  ? "Rejected"
+                  : "Awaiting decision"}
+            </span>
+          </p>
+
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button
+              onClick={() => patch({ status: "approved" })}
+              disabled={saving || status === "approved"}
+              className="rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-40"
+            >
+              ✓ Approve quote
+            </button>
+            <button
+              onClick={() => patch({ status: "rejected" })}
+              disabled={saving || status === "rejected"}
+              className="rounded-lg bg-red-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700 disabled:opacity-40"
+            >
+              ✕ Reject
+            </button>
+          </div>
+        </div>
+      )}
 
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <label className="block">

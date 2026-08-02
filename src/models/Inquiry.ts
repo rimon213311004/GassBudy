@@ -45,10 +45,15 @@ const InquirySchema = new Schema(
     // Handling
     status: {
       type: String,
-      enum: ["new", "read", "replied", "closed", "spam"],
+      enum: ["new", "read", "replied", "approved", "rejected", "closed", "spam"],
       default: "new",
       index: true,
     },
+    /** Set when an admin approves/rejects a quote request. */
+    decidedAt: { type: Date, default: null },
+    decidedBy: { type: Schema.Types.ObjectId, ref: "User", default: null },
+    /** Cleared once an admin has seen this knock in the notification tray. */
+    notified: { type: Boolean, default: false, index: true },
     priority: {
       type: String,
       enum: ["low", "normal", "high"],

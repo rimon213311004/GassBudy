@@ -5,12 +5,31 @@ import { timeAgo } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
-const STATUSES = ["all", "new", "read", "replied", "closed", "spam"] as const;
+const STATUSES = [
+  "all",
+  "new",
+  "read",
+  "replied",
+  "approved",
+  "rejected",
+  "closed",
+  "spam",
+] as const;
+
+/** Source groups — "which user sent a quote" vs "which user sent a message". */
+const SOURCE_TABS = [
+  { key: "", label: "Everything" },
+  { key: "quotes", label: "Quote Requests" },
+  { key: "contact", label: "Contact Messages" },
+  { key: "ceo", label: "Messages to CEO" },
+] as const;
 
 const STATUS_STYLES: Record<string, string> = {
   new: "bg-flame-600/10 text-flame-600",
   read: "bg-blue-50 text-blue-700",
   replied: "bg-emerald-50 text-emerald-700",
+  approved: "bg-emerald-600 text-white",
+  rejected: "bg-red-600 text-white",
   closed: "bg-steel-100 text-steel-500",
   spam: "bg-red-50 text-red-700",
 };
@@ -18,13 +37,18 @@ const STATUS_STYLES: Record<string, string> = {
 export default async function InquiriesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string; q?: string }>;
+  searchParams: Promise<{ status?: string; q?: string; group?: string }>;
 }) {
-  const { status, q } = await searchParams;
+  const { status, q, group } = await searchParams;
   await connectDB();
 
   const filter: Record<string, unknown> = {};
   if (status && status !== "all") filter.status = status;
+
+  if (group === "quotes") filter.source = { $in: ["product", "quote"] };
+  else if (group === "contact") filter.source = { $in: ["contact", "service"] };
+  else if (group === "ceo") filter.source = "ceo";
+
   if (q) {
     filter.$or = [
       { name: { $regex: q, $options: "i" } },
@@ -57,14 +81,40 @@ export default async function InquiriesPage({
         </p>
       </header>
 
+      {/* Source group — quotes vs messages */}
+      <div className="flex flex-wrap items-center gap-2 border-b border-steel-200 pb-4">
+        {SOURCE_TABS.map((t) => {
+          const active = (group ?? "") === t.key;
+          const qs = new URLSearchParams();
+          if (t.key) qs.set("group", t.key);
+          if (status && status !== "all") qs.set("status", status);
+          return (
+            <Link
+              key={t.key || "all"}
+              href={`/admin/inquiries${qs.size ? `?${qs}` : ""}`}
+              className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${
+                active
+                  ? "bg-flame-500 text-white"
+                  : "bg-white text-steel-500 hover:bg-steel-200/60"
+              }`}
+            >
+              {t.label}
+            </Link>
+          );
+        })}
+      </div>
+
       <div className="flex flex-wrap items-center gap-2">
         {STATUSES.map((s) => {
           const active = (status || "all") === s;
           const n = s === "all" ? total : (countMap.get(s) ?? 0);
+          const qs = new URLSearchParams();
+          if (group) qs.set("group", group);
+          if (s !== "all") qs.set("status", s);
           return (
             <Link
               key={s}
-              href={s === "all" ? "/admin/inquiries" : `/admin/inquiries?status=${s}`}
+              href={`/admin/inquiries${qs.size ? `?${qs}` : ""}`}
               className={`rounded-full px-3.5 py-1.5 text-xs font-semibold capitalize transition ${
                 active
                   ? "bg-navy-800 text-white"
@@ -78,6 +128,7 @@ export default async function InquiriesPage({
       </div>
 
       <form className="flex gap-2" action="/admin/inquiries">
+        {group && <input type="hidden" name="group" value={group} />}
         {status && status !== "all" && <input type="hidden" name="status" value={status} />}
         <input
           name="q"

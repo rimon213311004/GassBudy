@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import LogoutButton from "@/components/admin/LogoutButton";
 import AdminNav from "@/components/admin/AdminNav";
+import NotificationBell from "@/components/admin/NotificationBell";
 import Logo from "@/components/ui/Logo";
 
 export default async function AdminLayout({
@@ -36,7 +37,31 @@ export default async function AdminLayout({
           </div>
         </aside>
 
-        <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">{children}</main>
+        <div className="min-w-0 flex-1">
+          {/* Top bar — carries the notification tray on every admin page */}
+          <header className="sticky top-0 z-40 flex items-center gap-3 bg-navy-800 px-4 py-3 sm:px-6 lg:px-8">
+            <Link href="/" className="lg:hidden">
+              <Logo variant="light" width={130} />
+            </Link>
+
+            <Link
+              href="/"
+              className="hidden text-xs font-medium text-steel-200/60 transition hover:text-white lg:block"
+            >
+              ← Back to website
+            </Link>
+
+            <div className="ml-auto flex items-center gap-3">
+              <NotificationBell />
+              <div className="hidden text-right sm:block">
+                <p className="truncate text-sm font-medium text-white">{session.name}</p>
+                <p className="truncate text-[11px] text-steel-200/50">{session.email}</p>
+              </div>
+            </div>
+          </header>
+
+          <main className="px-4 py-6 sm:px-6 lg:px-8">{children}</main>
+        </div>
       </div>
     </div>
   );

@@ -14,6 +14,7 @@ const ABOUT = [
   { label: "Our Service", href: "/#services" },
   { label: "Projects", href: "/projects" },
   { label: "Our Presence", href: "/#presence" },
+  { label: "Corporate Brochure", href: "/api/brochure" },
   { label: "Contact Us", href: "/contact" },
 ];
 

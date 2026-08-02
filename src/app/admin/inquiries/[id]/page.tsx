@@ -23,9 +23,15 @@ export default async function InquiryDetail({
 
   if (!doc) notFound();
 
-  // Opening the knock marks it read.
+  // Opening the knock marks it read and clears it from the notification tray.
   if ((doc as { status?: string }).status === "new") {
-    await Inquiry.findByIdAndUpdate(id, { status: "read", readAt: new Date() });
+    await Inquiry.findByIdAndUpdate(id, {
+      status: "read",
+      readAt: new Date(),
+      notified: true,
+    });
+  } else {
+    await Inquiry.findByIdAndUpdate(id, { notified: true });
   }
 
   const k = serialize(doc) as unknown as {
@@ -108,7 +114,12 @@ export default async function InquiryDetail({
             </section>
           )}
 
-          <InquiryActions id={k._id} status={k.status} priority={k.priority} />
+          <InquiryActions
+            id={k._id}
+            status={k.status}
+            priority={k.priority}
+            isQuote={k.source === "product" || k.source === "quote"}
+          />
         </div>
 
         <aside className="space-y-6">
