@@ -7,23 +7,38 @@ import { SectionHeading } from "@/components/ui/Section";
 type Division = {
   id: string;
   name: string;
-  partner: string;
-  address: string;
-  phone: string;
+  /** Only the head office has a real street address. */
+  isOffice: boolean;
+  label: string;
+  address?: string;
   /** Marker position as a % of the map box, tuned to the SVG below. */
   x: number;
   y: number;
 };
 
+const PHONE = "01760 651234";
+
+/**
+ * Gas Buddy operates a single office in Dhaka and serves the remaining
+ * divisions from there — the other markers are coverage areas, not branches.
+ */
 const DIVISIONS: Division[] = [
-  { id: "dhaka", name: "Dhaka", partner: "Gas Buddy BD (Head Office)", address: "House: 17, Road: 14, Block: L, Aftabnagar, Dhaka-1212", phone: "01760 651234", x: 46, y: 52 },
-  { id: "chattogram", name: "Chattogram", partner: "Gas Buddy Chattogram", address: "Agrabad C/A, Chattogram", phone: "01760 651234", x: 68, y: 74 },
-  { id: "khulna", name: "Khulna", partner: "Gas Buddy Khulna", address: "KDA Avenue, Khulna", phone: "01760 651234", x: 30, y: 74 },
-  { id: "rajshahi", name: "Rajshahi", partner: "Gas Buddy Rajshahi", address: "Shaheb Bazar, Rajshahi", phone: "01760 651234", x: 24, y: 40 },
-  { id: "sylhet", name: "Sylhet", partner: "Gas Buddy Sylhet", address: "Zindabazar, Sylhet", phone: "01760 651234", x: 76, y: 36 },
-  { id: "barishal", name: "Barishal", partner: "Gas Buddy Barishal", address: "Sadar Road, Barishal", phone: "01760 651234", x: 45, y: 80 },
-  { id: "rangpur", name: "Rangpur", partner: "Gas Buddy Rangpur", address: "Station Road, Rangpur", phone: "01760 651234", x: 30, y: 18 },
-  { id: "mymensingh", name: "Mymensingh", partner: "Gas Buddy Mymensingh", address: "Ganginar Par, Mymensingh", phone: "01760 651234", x: 52, y: 32 },
+  {
+    id: "dhaka",
+    name: "Dhaka",
+    isOffice: true,
+    label: "Head Office",
+    address: "House: 17, Road: 14, Block: L; Aftabnagar, Dhaka-1212",
+    x: 46,
+    y: 52,
+  },
+  { id: "chattogram", name: "Chattogram", isOffice: false, label: "Service coverage", x: 68, y: 74 },
+  { id: "khulna", name: "Khulna", isOffice: false, label: "Service coverage", x: 30, y: 74 },
+  { id: "rajshahi", name: "Rajshahi", isOffice: false, label: "Service coverage", x: 24, y: 40 },
+  { id: "sylhet", name: "Sylhet", isOffice: false, label: "Service coverage", x: 76, y: 36 },
+  { id: "barishal", name: "Barishal", isOffice: false, label: "Service coverage", x: 45, y: 80 },
+  { id: "rangpur", name: "Rangpur", isOffice: false, label: "Service coverage", x: 30, y: 18 },
+  { id: "mymensingh", name: "Mymensingh", isOffice: false, label: "Service coverage", x: 52, y: 32 },
 ];
 
 export default function CountryPresence() {
@@ -35,6 +50,7 @@ export default function CountryPresence() {
         <SectionHeading
           eyebrow="Gas Buddy On The Map"
           title="Explore Our Countrywide Presence"
+          subtitle="One head office in Dhaka, serving all divisions of Bangladesh."
         />
 
         <div className="mt-12 grid gap-8 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)] lg:gap-12">
@@ -53,7 +69,10 @@ export default function CountryPresence() {
                         : "text-navy-900 hover:text-flame-600"
                     }`}
                   >
-                    {d.name}: <span className="font-normal">{d.partner}</span>
+                    {d.name}:{" "}
+                    <span className="font-normal">
+                      {d.isOffice ? "Gas Buddy BD (Head Office)" : d.label}
+                    </span>
                   </button>
                 </li>
               ))}
@@ -92,12 +111,15 @@ export default function CountryPresence() {
                       <circle
                         cx={d.x}
                         cy={d.y * 1.25}
-                        r={isActive ? 2.6 : 1.8}
+                        r={d.isOffice ? (isActive ? 3.2 : 2.6) : isActive ? 2.6 : 1.8}
                         className={
-                          isActive
-                            ? "cursor-pointer fill-navy-900"
-                            : "cursor-pointer fill-white/80 hover:fill-navy-900"
+                          d.isOffice
+                            ? "cursor-pointer fill-navy-900 stroke-white"
+                            : isActive
+                              ? "cursor-pointer fill-navy-900"
+                              : "cursor-pointer fill-white/80 hover:fill-navy-900"
                         }
+                        strokeWidth={d.isOffice ? 0.8 : 0}
                         onMouseEnter={() => setActive(d)}
                         onClick={() => setActive(d)}
                       />
@@ -136,15 +158,31 @@ export default function CountryPresence() {
                     transition={{ duration: 0.2 }}
                   >
                     <h3 className="text-xl font-bold text-navy-900">{active.name}</h3>
-                    <p className="mt-1 text-sm font-semibold text-flame-600">
-                      {active.partner}
-                    </p>
-                    <p className="mt-2 text-sm text-steel-500">{active.address}</p>
+
+                    {active.isOffice ? (
+                      <>
+                        <p className="mt-1 text-sm font-semibold text-flame-600">
+                          Gas Buddy BD — Head Office
+                        </p>
+                        <p className="mt-2 text-sm text-steel-500">{active.address}</p>
+                      </>
+                    ) : (
+                      <>
+                        <p className="mt-1 text-sm font-semibold text-flame-600">
+                          Service coverage area
+                        </p>
+                        <p className="mt-2 text-sm text-steel-500">
+                          Served nationwide from our Dhaka head office — we can reach
+                          your door step. Just call or write us.
+                        </p>
+                      </>
+                    )}
+
                     <a
-                      href={`tel:+880${active.phone.replace(/\D/g, "").replace(/^0/, "")}`}
+                      href="tel:+8801760651234"
                       className="mt-2 inline-block text-sm font-semibold text-navy-900 transition hover:text-flame-600"
                     >
-                      {active.phone}
+                      {PHONE}
                     </a>
                   </motion.div>
                 ) : (
