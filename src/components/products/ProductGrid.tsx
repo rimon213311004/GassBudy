@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { CATEGORIES } from "@/data/products";
-import type { PublicProduct } from "@/lib/catalog";
+import type { PublicProduct } from "@/lib/product-types";
 
 /**
  * Grid with the reference hover treatment: the card image dims under a warm

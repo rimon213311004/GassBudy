@@ -1,9 +1,18 @@
 import mongoose from "mongoose";
 
-const MONGODB_URI = process.env.MONGODB_URI;
-
-if (!MONGODB_URI) {
-  throw new Error("MONGODB_URI is not defined in .env");
+/**
+ * Read lazily rather than throwing at import time. A module-level throw takes
+ * down anything that merely *imports* this file — including a client bundle
+ * that pulled it in transitively, where server-only env vars never exist.
+ */
+function getMongoUri() {
+  const uri = process.env.MONGODB_URI;
+  if (!uri) {
+    throw new Error(
+      "MONGODB_URI is not defined. Set it in .env locally, or in the Render dashboard for production."
+    );
+  }
+  return uri;
 }
 
 /**
@@ -29,7 +38,7 @@ export async function connectDB() {
   if (cached.conn) return cached.conn;
 
   if (!cached.promise) {
-    cached.promise = mongoose.connect(MONGODB_URI!, {
+    cached.promise = mongoose.connect(getMongoUri(), {
       dbName: process.env.MONGODB_DB || "gasbuddy",
       bufferCommands: false,
       maxPoolSize: 10,

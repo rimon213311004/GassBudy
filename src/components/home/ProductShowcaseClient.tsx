@@ -6,7 +6,7 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { SectionHeading } from "@/components/ui/Section";
 import { CATEGORIES } from "@/data/products";
-import { filterPublic, type PublicProduct } from "@/lib/catalog";
+import { filterPublic, type PublicProduct } from "@/lib/product-types";
 
 export default function ProductShowcaseClient({
   products,

@@ -1,22 +1,22 @@
+import "server-only";
+
 import connectDB from "@/lib/db";
 import Product from "@/models/Product";
 import Category from "@/models/Category";
 import { CATALOG, type CatalogProduct } from "@/data/products";
+import type { PublicProduct } from "@/lib/product-types";
 
 /**
- * Unified product shape used by every public surface.
- * Products uploaded through the admin dashboard are merged on top of the
- * built-in static catalogue, so a new upload appears on the site immediately.
+ * Server-only product fetching. Products uploaded through the admin dashboard
+ * are merged on top of the built-in static catalogue, so a new upload appears
+ * on the site immediately.
+ *
+ * The `PublicProduct` type and the pure `filterPublic` helper live in
+ * `@/lib/product-types` so client components can use them without pulling the
+ * database layer into the browser bundle.
  */
-export type PublicProduct = {
-  id: string;
-  name: string;
-  image: string;
-  categories: string[];
-  blurb: string;
-  /** Where the record came from — DB products link to their own detail page. */
-  fromDb: boolean;
-};
+export type { PublicProduct } from "@/lib/product-types";
+export { filterPublic } from "@/lib/product-types";
 
 function fromStatic(p: CatalogProduct): PublicProduct {
   return { ...p, categories: [...p.categories], fromDb: false };
@@ -76,11 +76,6 @@ export async function getPublicProducts(): Promise<PublicProduct[]> {
   const statics = CATALOG.filter((p) => !seen.has(p.id)).map(fromStatic);
 
   return [...dbProducts, ...statics];
-}
-
-export function filterPublic(products: PublicProduct[], category?: string) {
-  if (!category || category === "all") return products;
-  return products.filter((p) => p.categories.includes(category));
 }
 
 export async function getPublicProduct(id: string) {
